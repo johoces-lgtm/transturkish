@@ -1,0 +1,23 @@
+﻿Cobertura JaCoCo - TransTurkish
+
+Cobertura de instrucciones:
+ViewModel: 91%
+Repository: 86%
+Model: 99%
+Data Model: 82%
+Data Remote: 43%
+Data: 0%
+
+Cobertura ponderada de lineas:
+
+ViewModel, Repository, Model y Data Model:
+760 de 829 lineas = 91,68%
+
+Incluyendo Data y Data Remote:
+766 de 911 lineas = 84,08%
+
+Cobertura global de instrucciones: 18%
+
+La cobertura global incluye las pantallas Compose.
+La cobertura de almacenamiento real requiere pruebas
+adicionales en un entorno Android.

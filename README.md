@@ -408,3 +408,11 @@ Pendientes de integración y comprobación final:
 ## Repositorio Android
 
 https://github.com/johoces-lgtm/transturkish
+
+
+## Evidencias tecnicas
+
+- [cobertura](docs/evidencias/cobertura.txt)
+- [pruebas-android](docs/evidencias/pruebas-android.txt)
+- [pruebas-backend](docs/evidencias/pruebas-backend.txt)
+- [verificacion-firma](docs/evidencias/verificacion-firma.txt)
