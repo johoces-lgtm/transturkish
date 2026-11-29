@@ -21,6 +21,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = System.getenv("TT_STORE_FILE")?.let { file(it) }
+            storePassword = System.getenv("TT_STORE_PASSWORD")
+            keyAlias = "transturkish"
+            keyPassword = System.getenv("TT_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
 
         debug {
@@ -30,6 +39,10 @@ android {
 
         release {
             applicationIdSuffix = ".release"
+
+            if (System.getenv("TT_STORE_FILE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             buildConfigField("String", "BACKEND_URL", "\"http://127.0.0.1:8080/\"")
             optimization {
                 enable = false
