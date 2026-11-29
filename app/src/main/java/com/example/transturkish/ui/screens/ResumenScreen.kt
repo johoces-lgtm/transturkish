@@ -20,11 +20,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.transturkish.viewmodel.UsuarioViewModel
+import com.example.transturkish.viewmodel.AuthViewModel
+import com.example.transturkish.data.model.RegistroRequest
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
+import androidx.activity.compose.BackHandler
 
 @Composable
-fun ResumenScreen(viewModel: UsuarioViewModel) {
+fun ResumenScreen(
+    viewModel: UsuarioViewModel,
+    authViewModel: AuthViewModel,
+    onRegistroCompletado: () -> Unit
+) {
 
     val estado by viewModel.estado.collectAsState()
+    val auth by authViewModel.estado.collectAsState()
+
+    BackHandler(enabled = auth.cargando) {}
+
+    LaunchedEffect(auth.registroCompleto, auth.cargando) {
+        if (auth.registroCompleto && !auth.cargando) {
+
+            viewModel.limpiarFormulario()
+            authViewModel.limpiarResultado()
+
+            onRegistroCompletado()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -127,10 +150,43 @@ fun ResumenScreen(viewModel: UsuarioViewModel) {
                 )
 
                 Text(
-                    text = "El registro en el servidor todavía está pendiente.",
+                    text = "Confirma los datos para crear tu cuenta.",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
+        }
+        Button(
+            onClick = {
+                if (viewModel.validarFormulario()) {
+                    authViewModel.registrar(
+                        RegistroRequest(
+                            nombre = estado.nombre.trim(),
+                            correo = estado.correo.trim(),
+                            clave = estado.clave,
+                            direccion = estado.direccion.trim(),
+                            aceptaTerminos = estado.aceptaTerminos
+                        )
+                    )
+                }
+            },
+            enabled = !auth.cargando,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                if (auth.cargando) "Creando cuenta..."
+                else "Confirmar registro"
+            )
+        }
+
+        if (auth.cargando) {
+            CircularProgressIndicator()
+        }
+
+        auth.error?.let {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error
+            )
         }
     }
 }

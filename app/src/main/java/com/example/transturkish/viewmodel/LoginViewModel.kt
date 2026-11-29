@@ -35,7 +35,7 @@ class LoginViewModel : ViewModel() {
     }
 
     // Validaciones del formulario
-    fun intentarInicioSesion() {
+    fun intentarInicioSesion(): Boolean {
 
         val estadoActual = _estado.value
 
@@ -65,12 +65,9 @@ class LoginViewModel : ViewModel() {
             it.copy(
                 errorCorreo = errorCorreo,
                 errorClave = errorClave,
-                mensaje = if (formularioValido) {
-                    "Autenticación con el servidor pendiente"
-                } else {
-                    null
-                }
+                mensaje = null
             )
         }
+        return formularioValido
     }
 }

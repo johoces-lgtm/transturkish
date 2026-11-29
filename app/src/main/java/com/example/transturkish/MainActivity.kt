@@ -30,6 +30,7 @@ import com.example.transturkish.ui.theme.Guia9Theme
 import com.example.transturkish.viewmodel.ImagenViewModel
 import com.example.transturkish.viewmodel.MainViewModel
 import com.example.transturkish.viewmodel.UsuarioViewModel
+import com.example.transturkish.viewmodel.AuthViewModel
 import kotlinx.coroutines.flow.collectLatest
 import com.example.transturkish.ui.screens.DiccionarioScreen
 import com.example.transturkish.ui.screens.TraductorScreen
@@ -51,6 +52,8 @@ class MainActivity : ComponentActivity() {
 
                 // ViewModel compartido para el formulario
                 val usuarioViewModel: UsuarioViewModel = viewModel()
+
+val authViewModel: AuthViewModel = viewModel()
 
                 // ViewModel compartido para las imágenes del perfil
                 val imagenViewModel: ImagenViewModel = viewModel()
@@ -105,7 +108,10 @@ class MainActivity : ComponentActivity() {
                         ) {
                             // Pantalla de inicio de sesión
                             composable(Screen.Login.route) {
-                                LoginScreen(navController = navController)
+                                LoginScreen(
+                                    navController = navController,
+                                    authViewModel = authViewModel
+                                )
                             }
 
                             // Pantalla del diccionario
@@ -127,7 +133,8 @@ class MainActivity : ComponentActivity() {
                             composable(Screen.Home.route) {
                                 HomeScreen(
                                     navController = navController,
-                                    viewModel = viewModel
+                                    viewModel = viewModel,
+                                    authViewModel = authViewModel
                                 )
                             }
 
@@ -166,7 +173,14 @@ class MainActivity : ComponentActivity() {
                             // Resumen del formulario
                             composable("resumen") {
                                 ResumenScreen(
-                                    viewModel = usuarioViewModel
+                                    viewModel = usuarioViewModel,
+                                    authViewModel = authViewModel,
+                                    onRegistroCompletado = {
+                                        navController.popBackStack(
+                                            Screen.Login.route,
+                                            false
+                                        )
+                                    }
                                 )
                             }
 

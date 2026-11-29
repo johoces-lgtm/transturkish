@@ -57,4 +57,8 @@ class UsuarioViewModel : ViewModel() {
 
         return !hayErrores && estadoActual.aceptaTerminos
     }
+
+    fun limpiarFormulario() {
+        _estado.value = UsuarioUiState()
+    }
 }

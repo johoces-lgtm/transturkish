@@ -45,6 +45,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.transturkish.ui.navigation.Screen
 import com.example.transturkish.viewmodel.MainViewModel
+import com.example.transturkish.viewmodel.AuthViewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.Translate
 
@@ -52,10 +55,13 @@ import androidx.compose.material.icons.filled.Translate
 @Composable
 fun HomeScreen(
     navController: NavController,
-    viewModel: MainViewModel = viewModel()
+    viewModel: MainViewModel = viewModel(),
+    authViewModel: AuthViewModel
 ) {
 
-    val drawerState = rememberDrawerState(
+    val auth by authViewModel.estado.collectAsState()
+
+val drawerState = rememberDrawerState(
         initialValue = DrawerValue.Closed
     )
 
@@ -158,7 +164,7 @@ fun HomeScreen(
                 Column {
 
                     Text(
-                        text = "¡Merhaba!",
+                        text = auth.usuario?.let { "¡Merhaba, ${it.nombre}!" } ?: "¡Merhaba!",
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -439,16 +445,34 @@ fun HomeScreen(
                 }
 
 
-                // Acceso temporal al inicio de sesión
                 OutlinedButton(
                     onClick = {
-                        navController.navigate(Screen.Login.route)
+                        if (auth.usuario == null) {
+                            authViewModel.limpiarResultado()
+                            navController.navigate(Screen.Login.route)
+                        } else {
+                            authViewModel.cerrarSesion()
+                        }
                     },
+                    enabled = !auth.cargando,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp)
                 ) {
-                    Text("Iniciar sesión")
+                    Text(
+                        if (auth.usuario == null) "Iniciar sesión"
+                        else if (auth.cargando) "Cerrando sesión..."
+                        else "Cerrar sesión"
+                    )
+                }
+
+if (auth.usuario != null) {
+                    auth.error?.let {
+                        Text(
+                            text = it,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
             }
         }

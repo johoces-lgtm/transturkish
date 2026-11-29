@@ -79,8 +79,9 @@ class LoginViewModelTest : StringSpec({
         viewModel.estado.value.errorCorreo shouldBe null
         viewModel.estado.value.errorClave shouldBe null
 
-        viewModel.estado.value.mensaje shouldBe
-                "Autenticación con el servidor pendiente"
+        viewModel.intentarInicioSesion() shouldBe true
+
+viewModel.estado.value.mensaje shouldBe null
     }
 
     "Corregir los campos elimina sus errores" {

@@ -10,12 +10,14 @@ import com.example.transturkish.ui.screens.PantallaPrincipal
 import com.example.transturkish.ui.screens.RegistroScreen
 import com.example.transturkish.ui.screens.ResumenScreen
 import com.example.transturkish.viewmodel.UsuarioViewModel
+import com.example.transturkish.viewmodel.AuthViewModel
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
     // Se instancia el ViewModel una sola vez para ser compartido
     val usuarioViewModel: UsuarioViewModel = viewModel()
+    val authViewModel: AuthViewModel = viewModel()
 
     NavHost(
         navController = navController,
@@ -25,7 +27,13 @@ fun AppNavigation() {
             RegistroScreen(navController, usuarioViewModel)
         }
         composable(route = "resumen") {
-            ResumenScreen(usuarioViewModel)
+            ResumenScreen(
+                viewModel = usuarioViewModel,
+                authViewModel = authViewModel,
+                onRegistroCompletado = {
+                    navController.popBackStack("registro", false)
+                }
+            )
         }
         composable(Screen.Animaciones.route) {
             PantallaPrincipal()

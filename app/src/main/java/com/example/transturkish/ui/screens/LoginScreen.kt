@@ -17,14 +17,40 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.transturkish.viewmodel.LoginViewModel
+import com.example.transturkish.viewmodel.AuthViewModel
+import com.example.transturkish.data.model.LoginRequest
+import com.example.transturkish.ui.navigation.Screen
+import androidx.activity.compose.BackHandler
 
 @Composable
 fun LoginScreen(
     navController: NavController,
-    viewModel: LoginViewModel = viewModel()
+    viewModel: LoginViewModel = viewModel(),
+    authViewModel: AuthViewModel
 ) {
 
     val estado by viewModel.estado.collectAsState()
+    val auth by authViewModel.estado.collectAsState()
+
+    BackHandler(enabled = auth.cargando) {}
+
+    LaunchedEffect(auth.usuario?.id, auth.cargando) {
+        if (auth.usuario != null && !auth.cargando) {
+
+            viewModel.onClaveChange("")
+
+            if (!navController.popBackStack(
+                    Screen.Home.route, false
+                )) {
+
+                navController.navigate(Screen.Home.route) {
+                    popUpTo(Screen.Login.route) {
+                        inclusive = true
+                    }
+                }
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -107,6 +133,7 @@ fun LoginScreen(
                 Icon(Icons.Default.Email, null)
             },
 
+            enabled = !auth.cargando,
             singleLine = true,
 
             isError = estado.errorCorreo != null,
@@ -136,6 +163,7 @@ fun LoginScreen(
 
             visualTransformation = PasswordVisualTransformation(),
 
+            enabled = !auth.cargando,
             singleLine = true,
 
             isError = estado.errorClave != null,
@@ -153,23 +181,34 @@ fun LoginScreen(
         // Botón de inicio de sesión
         Button(
             onClick = {
-                viewModel.intentarInicioSesion()
+                if (viewModel.intentarInicioSesion()) {
+                    authViewModel.iniciarSesion(
+                        LoginRequest(
+                            correo = estado.correo.trim(),
+                            clave = estado.clave
+                        )
+                    )
+                }
             },
+            enabled = !auth.cargando,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
         ) {
             Text(
-                text = "Iniciar sesión",
+                text = if (auth.cargando) "Ingresando..." else "Iniciar sesión",
                 fontWeight = FontWeight.Bold
             )
         }
 
-        // Mensaje temporal hasta conectar Spring Boot
-        estado.mensaje?.let {
+        if (auth.cargando) {
+            CircularProgressIndicator()
+        }
+
+        auth.error?.let {
             Text(
                 text = it,
-                color = MaterialTheme.colorScheme.secondary
+                color = MaterialTheme.colorScheme.error
             )
         }
 
@@ -184,8 +223,10 @@ fun LoginScreen(
 
         OutlinedButton(
             onClick = {
+                authViewModel.limpiarResultado()
                 navController.navigate("registro")
             },
+            enabled = !auth.cargando,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
