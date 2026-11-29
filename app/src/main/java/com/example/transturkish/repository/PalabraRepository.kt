@@ -1,5 +1,7 @@
 package com.example.transturkish.repository
 
+import com.example.transturkish.BuildConfig
+
 import com.example.transturkish.data.model.NuevaPalabra
 import com.example.transturkish.data.model.Palabra
 import com.example.transturkish.data.remote.ApiService
@@ -8,7 +10,7 @@ import com.example.transturkish.data.remote.RetrofitInstance
 class PalabraRepository(
     private val apiService: ApiService =
         RetrofitInstance.crearServicio(
-            "http://10.0.2.2:8080/"
+            BuildConfig.BACKEND_URL
         )
 ) {
 
