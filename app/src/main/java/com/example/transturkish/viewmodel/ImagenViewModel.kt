@@ -18,11 +18,14 @@ import kotlinx.coroutines.withContext
 
 class ImagenViewModel @JvmOverloads constructor(
     application: Application,
-    private val usuarioId: String = "invitado"
+    private val usuarioId: String = "invitado",
+    private val imagenDataStore: ImagenDataStore =
+        ImagenDataStore(application),
+    private val imagenStorage: ImagenStorage =
+        ImagenStorage(application),
+    private val dispatcherIO: kotlinx.coroutines.CoroutineDispatcher =
+        Dispatchers.IO
 ) : AndroidViewModel(application) {
-
-    private val imagenDataStore = ImagenDataStore(application)
-    private val imagenStorage = ImagenStorage(application)
 
     private val _imagenUri = MutableStateFlow<Uri?>(null)
     val imagenUri = _imagenUri.asStateFlow()
@@ -48,7 +51,7 @@ class ImagenViewModel @JvmOverloads constructor(
                 .obtenerRutaFoto(usuarioId)
                 .first()
 
-            _imagenUri.value = withContext(Dispatchers.IO) {
+            _imagenUri.value = withContext(dispatcherIO) {
 
                 ruta?.let {
                     imagenStorage.obtenerUriImagen(it)
@@ -63,7 +66,7 @@ class ImagenViewModel @JvmOverloads constructor(
 
         ejecutar {
 
-            val archivo = withContext(Dispatchers.IO) {
+            val archivo = withContext(dispatcherIO) {
 
                 imagenStorage.guardarImagen(uri, usuarioId)
             }
@@ -73,7 +76,7 @@ class ImagenViewModel @JvmOverloads constructor(
                 archivo.absolutePath
             )
 
-            _imagenUri.value = Uri.fromFile(archivo)
+            _imagenUri.value = withContext(dispatcherIO) { imagenStorage.obtenerUriImagen(archivo.absolutePath) }
 
             _revision.value += 1
         }
@@ -83,7 +86,7 @@ class ImagenViewModel @JvmOverloads constructor(
 
         ejecutar {
 
-            val eliminada = withContext(Dispatchers.IO) {
+            val eliminada = withContext(dispatcherIO) {
 
                 imagenStorage.eliminarImagen(usuarioId)
             }
