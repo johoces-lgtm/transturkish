@@ -4,56 +4,105 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.transturkish.data.EstadoDataStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// ViewModel extendido desde AndroidViewModel porque usaremos contexto
-class EstadoViewModel(application: Application): AndroidViewModel(application) {
+class EstadoViewModel @JvmOverloads constructor(
+    application: Application,
+    private val estadoDataStore: EstadoDataStore =
+        EstadoDataStore(application)
+) : AndroidViewModel(application) {
 
-    // DataStore creado con contexto de aplicación
-    private val estadoDataStore = EstadoDataStore(context = application)
+    private val _activo =
+        MutableStateFlow<Boolean?>(null)
 
-    // Estado que representa si está activado o no (observable)
-    private val _activo = MutableStateFlow<Boolean?>(value = null)
-    val activo: StateFlow<Boolean?> = _activo
+    val activo = _activo.asStateFlow()
 
-    // Estado para mostrar u ocultar el mensaje animado
-    private val _mostrarMensaje = MutableStateFlow(value = false)
-    val mostrarMensaje: StateFlow<Boolean> = _mostrarMensaje
+    private val _mostrarMensaje =
+        MutableStateFlow(false)
+
+    val mostrarMensaje =
+        _mostrarMensaje.asStateFlow()
+
+    private val _guardando =
+        MutableStateFlow(false)
+
+    val guardando = _guardando.asStateFlow()
+
+    private val _error =
+        MutableStateFlow<String?>(null)
+
+    val error = _error.asStateFlow()
 
     init {
-        // Al iniciar el ViewModel, cargamos el estado desde DataStore
         cargarEstado()
     }
 
     private fun cargarEstado() {
+
         viewModelScope.launch {
-            // Simula demora para mostrar Loader
-            delay(timeMillis = 1500)
-            _activo.value = estadoDataStore.obtenerEstado().first() ?: false
+
+            try {
+
+                _activo.value =
+                    estadoDataStore.obtenerEstado().first() ?: false
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                _activo.value = false
+
+                _error.value =
+                    "No se pudieron cargar las preferencias"
+            }
         }
     }
 
     fun alternarEstado() {
+
+        val actual = _activo.value ?: return
+
+        if (_guardando.value) return
+
+        _guardando.value = true
+        _error.value = null
+
         viewModelScope.launch {
-            // Alternamos el valor actual (negamos el valor actual con '!')
-            val nuevoValor = !(_activo.value ?: false)
 
-            // Guardamos en DataStore
-            estadoDataStore.guardarEstado(nuevoValor)
+            try {
 
-            // Actualizamos el flujo
-            _activo.value = nuevoValor
+                val nuevoValor = !actual
 
-            // Mostramos el mensaje visual animado
-            _mostrarMensaje.value = true
+                estadoDataStore.guardarEstado(nuevoValor)
 
-            // Ocultamos después de 2 segundos
-            delay(timeMillis = 2000)
-            _mostrarMensaje.value = false
+                _activo.value = nuevoValor
+
+                _mostrarMensaje.value = true
+
+                delay(1200)
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                _error.value =
+                    "No se pudo guardar la preferencia"
+
+            } finally {
+
+                _mostrarMensaje.value = false
+
+                _guardando.value = false
+            }
         }
     }
 }

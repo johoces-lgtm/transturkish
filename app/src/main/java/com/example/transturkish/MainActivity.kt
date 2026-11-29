@@ -2,6 +2,7 @@
 package com.example.transturkish
 
 import android.os.Bundle
+import com.example.transturkish.viewmodel.EstadoViewModel
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -50,7 +51,11 @@ class MainActivity : ComponentActivity() {
 
         setContent {
 
-            Guia9Theme {
+            val preferenciasViewModel: EstadoViewModel = viewModel()
+
+            val modoOscuro by preferenciasViewModel.activo.collectAsState()
+
+            Guia9Theme(darkTheme = modoOscuro ?: false) {
 
                 // ViewModel para manejar la navegación
                 val viewModel: MainViewModel = viewModel()
@@ -211,7 +216,12 @@ val authViewModel: AuthViewModel = viewModel(
 
                             // Guía 12: Animaciones y estados
                             composable(Screen.Animaciones.route) {
-                                PantallaPrincipal()
+                                PantallaPrincipal(
+                                    viewModel = preferenciasViewModel,
+                                    onVolver = {
+                                        navController.popBackStack()
+                                    }
+                                )
                             }
 
                             // Guía 13: Cámara
