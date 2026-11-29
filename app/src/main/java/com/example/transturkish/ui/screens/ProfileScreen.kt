@@ -8,19 +8,23 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.transturkish.data.model.PerfilUsuario
 import com.example.transturkish.ui.components.ImagenInteligente
 import com.example.transturkish.ui.navigation.Screen
 import com.example.transturkish.viewmodel.ImagenViewModel
@@ -31,150 +35,246 @@ import java.io.File
 fun ProfileScreen(
     navController: NavController,
     viewModel: MainViewModel = viewModel(),
-    imagenViewModel: ImagenViewModel = viewModel()
+    imagenViewModel: ImagenViewModel = viewModel(),
+    usuario: PerfilUsuario? = null,
+    sesionCargando: Boolean = false
 ) {
-    // Navegación inferior original
-    val items = listOf(Screen.Home, Screen.Profile)
 
-    var selectedItem by remember {
-        mutableIntStateOf(1)
-    }
-
-    // Guía 13: Observar la imagen almacenada en ImagenViewModel
     val imagenUri by imagenViewModel.imagenUri.collectAsStateWithLifecycle()
-
-    // Dirección temporal donde la cámara guardará la fotografía
-    var uriTemporal by remember {
-        mutableStateOf<Uri?>(null)
-    }
+    val revision by imagenViewModel.revision.collectAsStateWithLifecycle()
+    val ocupado by imagenViewModel.ocupado.collectAsStateWithLifecycle()
+    val error by imagenViewModel.error.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
 
-    // Guía 13: Seleccionar una imagen desde la galería
+    var uriTemporal by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    var errorCamara by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    val disponible = !ocupado && !sesionCargando
+
     val seleccionarImagen = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
+
         if (uri != null) {
             imagenViewModel.actualizarImagen(uri)
         }
     }
 
-    // Guía 13: Tomar una fotografía con TakePicture()
     val lanzarCamara = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { fotografiaGuardada ->
+
         if (fotografiaGuardada) {
-            uriTemporal?.let { uri ->
-                imagenViewModel.actualizarImagen(uri)
+
+            uriTemporal?.let {
+                imagenViewModel.actualizarImagen(Uri.parse(it))
             }
         }
+
+        uriTemporal = null
     }
 
     Scaffold(
+
         bottomBar = {
+
             NavigationBar {
-                items.forEachIndexed { index, screen ->
-                    NavigationBarItem(
-                        selected = selectedItem == index,
-                        onClick = {
-                            selectedItem = index
-                            viewModel.navigateTo(screen)
-                        },
-                        label = {
-                            Text(screen.route)
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = if (screen == Screen.Home) {
-                                    Icons.Default.Home
-                                } else {
-                                    Icons.Default.Person
-                                },
-                                contentDescription = screen.route
-                            )
+
+                NavigationBarItem(
+                    selected = false,
+                    onClick = {
+
+                        if (!navController.popBackStack(
+                                Screen.Home.route, false
+                            )) {
+                            viewModel.navigateTo(Screen.Home)
                         }
-                    )
-                }
+                    },
+                    icon = {
+                        Icon(Icons.Default.Home, "Inicio")
+                    },
+                    label = {
+                        Text("Inicio")
+                    }
+                )
+
+                NavigationBarItem(
+                    selected = true,
+                    onClick = {},
+                    icon = {
+                        Icon(Icons.Default.Person, "Perfil")
+                    },
+                    label = {
+                        Text("Perfil")
+                    }
+                )
             }
         }
+
     ) { innerPadding ->
 
         Column(
+
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(24.dp),
+
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
-            Text("Bienvenido al Perfil")
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Guía 13: Mostrar fotografía circular o ícono predeterminado
-            ImagenInteligente(
-                imagenUri = imagenUri
+            Text(
+                text = "Mi perfil",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            key(revision) {
 
-            // Guía 12: Mostrar mensaje con animación
-            AnimatedVisibility(
-                visible = imagenUri != null
-            ) {
-                Text(
-                    text = "¡Imagen de perfil cargada correctamente!",
-                    color = MaterialTheme.colorScheme.primary
+                ImagenInteligente(
+                    imagenUri = imagenUri
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = usuario?.nombre ?: "Invitado",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
 
-            // Botón para seleccionar una imagen desde la galería
+            Text(
+                text = if (usuario != null) {
+                    "Estudiante de turco"
+                } else {
+                    "Explora TransTurkish"
+                },
+                color = MaterialTheme.colorScheme.secondary
+            )
+
+            if (usuario != null) {
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor =
+                            MaterialTheme.colorScheme.primaryContainer
+                    )
+                ) {
+
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+
+                        Text(
+                            "Datos de mi cuenta",
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLarge
+                        )
+
+                        Text("Correo electrónico")
+                        Text(usuario.correo, fontWeight = FontWeight.Medium)
+
+                        HorizontalDivider()
+
+                        Text("Dirección")
+                        Text(usuario.direccion, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+
+            Text(
+                text = "Personaliza tu fotografía",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+
             Button(
                 onClick = {
                     seleccionarImagen.launch("image/*")
-                }
+                },
+                enabled = disponible,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Seleccionar imagen de galería")
+                Text("Seleccionar desde galería")
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Botón para tomar una fotografía
-            Button(
+            OutlinedButton(
                 onClick = {
+
                     try {
+
+                        errorCamara = null
+
                         val nuevaUri = crearUriFoto(context)
-                        uriTemporal = nuevaUri
+
+                        uriTemporal = nuevaUri.toString()
+
                         lanzarCamara.launch(nuevaUri)
+
                     } catch (e: Exception) {
-                        // Conservamos la imagen anterior
+
+                        errorCamara = "No se pudo abrir la cámara"
                     }
-                }
+                },
+                enabled = disponible,
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Tomar fotografía")
             }
-            // Mostrar botón solamente cuando exista una imagen
-            if (imagenUri != null) {
 
-                Spacer(modifier = Modifier.height(16.dp))
+            AnimatedVisibility(visible = imagenUri != null) {
 
                 OutlinedButton(
                     onClick = {
                         imagenViewModel.eliminarImagen()
-                    }
+                    },
+                    enabled = disponible,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Quitar foto del perfil")
+                }
+            }
+
+            if (ocupado || sesionCargando) {
+
+                CircularProgressIndicator()
+            }
+
+            (error ?: errorCamara)?.let {
+
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            if (usuario == null) {
+
+                Button(
+                    onClick = {
+                        navController.navigate(Screen.Login.route)
+                    },
+                    enabled = !sesionCargando,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Iniciar sesión")
                 }
             }
         }
     }
 }
 
-// Guía 13: Crear archivo temporal para la cámara
 fun crearUriFoto(context: Context): Uri {
 
     val carpeta = File(context.cacheDir, "imagenes")

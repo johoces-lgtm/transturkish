@@ -460,13 +460,13 @@ val drawerState = rememberDrawerState(
                         .height(52.dp)
                 ) {
                     Text(
-                        if (auth.usuario == null) "Iniciar sesión"
+                        if (auth.cargando && auth.usuario == null) "Comprobando sesión..." else if (auth.usuario == null) "Iniciar sesión"
                         else if (auth.cargando) "Cerrando sesión..."
                         else "Cerrar sesión"
                     )
                 }
 
-if (auth.usuario != null) {
+if (auth.error != null) {
                     auth.error?.let {
                         Text(
                             text = it,

@@ -28,9 +28,14 @@ import com.example.transturkish.ui.screens.ResumenScreen
 import com.example.transturkish.ui.screens.SettingsScreen
 import com.example.transturkish.ui.theme.Guia9Theme
 import com.example.transturkish.viewmodel.ImagenViewModel
+import com.example.transturkish.viewmodel.ImagenViewModelFactory
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import com.example.transturkish.viewmodel.MainViewModel
 import com.example.transturkish.viewmodel.UsuarioViewModel
 import com.example.transturkish.viewmodel.AuthViewModel
+import com.example.transturkish.viewmodel.AuthViewModelFactory
 import kotlinx.coroutines.flow.collectLatest
 import com.example.transturkish.ui.screens.DiccionarioScreen
 import com.example.transturkish.ui.screens.TraductorScreen
@@ -53,10 +58,12 @@ class MainActivity : ComponentActivity() {
                 // ViewModel compartido para el formulario
                 val usuarioViewModel: UsuarioViewModel = viewModel()
 
-val authViewModel: AuthViewModel = viewModel()
+val authViewModel: AuthViewModel = viewModel(
+                    factory = AuthViewModelFactory(applicationContext)
+                )
 
                 // ViewModel compartido para las imágenes del perfil
-                val imagenViewModel: ImagenViewModel = viewModel()
+                
 
                 // Controlador de navegación
                 val navController = rememberNavController()
@@ -146,11 +153,29 @@ val authViewModel: AuthViewModel = viewModel()
 
                             // Pantalla de perfil
                             composable(Screen.Profile.route) {
-                                ProfileScreen(
-                                    navController = navController,
-                                    viewModel = viewModel,
-                                    imagenViewModel = imagenViewModel
+                                val auth by authViewModel.estado.collectAsState()
+
+                                val usuarioId =
+                                    auth.usuario?.id?.toString() ?: "invitado"
+
+                                val imagenViewModel: ImagenViewModel = viewModel(
+                                    key = "imagen_$usuarioId",
+                                    factory = ImagenViewModelFactory(
+                                        this@MainActivity.application,
+                                        usuarioId
+                                    )
                                 )
+
+                                key(usuarioId) {
+
+                                    ProfileScreen(
+                                        navController = navController,
+                                        viewModel = viewModel,
+                                        imagenViewModel = imagenViewModel,
+                                        usuario = auth.usuario,
+                                        sesionCargando = auth.cargando
+                                    )
+                                }
                             }
 
 
