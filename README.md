@@ -1,331 +1,105 @@
 # TransTurkish
 
-## Descripción
+Aplicación móvil educativa para aprender turco mediante vocabulario, traducción y actividades interactivas. Proyecto académico de Desarrollo de Aplicaciones Móviles (DSY1105), Duoc UC.
 
-TransTurkish es una aplicación móvil educativa orientada al aprendizaje del idioma turco mediante actividades interactivas, vocabulario y traducción de textos.
-
-## Integrantes
-
-- Joaquín Hoces
-- Alonso Payacán
-
-## Tecnologías utilizadas
-
-- Android Studio
-- Kotlin
-- Jetpack Compose
-- Material 3
-- MVVM
-- ViewModel y StateFlow
-- Navigation Compose
-- Kotlin Coroutines
-- DataStore Preferences
-- Retrofit y Gson
-- Spring Boot
-- Spring Data JPA
-- H2
-- BCrypt
-- MyMemory Translation API
-- Kotest
-- MockK
-- JUnit
-- JaCoCo
-- Compose UI Test
-- Git y GitHub
+**Integrantes:** Joaquín Hoces y Alonso Payacán.
 
 ## Funcionalidades
 
-### Inicio y navegación
+- Registro validado, inicio de sesión obligatorio, recuperación y cierre de sesión.
+- Diccionario conectado al microservicio: consulta, creación, edición y eliminación de palabras.
+- Minijuego con vocabulario remoto o local, puntaje y resultados.
+- Traducción español–turco y turco–español mediante MyMemory.
+- Perfil personalizado con cámara y galería, almacenamiento privado de fotografías por usuario.
+- Preferencias persistentes, modo claro/oscuro y navegación con Jetpack Compose.
 
-- Identidad visual morada y blanca.
-- Navegación entre las pantallas.
-- Acceso a las funcionalidades principales.
+El minijuego local puede utilizarse sin conexión después de autenticar al usuario. Al abrir nuevamente la aplicación, la recuperación de sesión requiere validar el token contra el servidor.
 
-### Minijuego
+## Arquitectura y tecnologías
 
-- Modalidad conectada al servidor.
-- Modalidad sin conexión.
-- Preguntas y alternativas aleatorias.
-- Puntaje y porcentaje de aciertos.
-- Animaciones y resultados de partida.
+Kotlin, Jetpack Compose, Material 3, Navigation Compose, MVVM, ViewModel, StateFlow, corrutinas, DataStore, Retrofit, Gson, Activity Result API y FileProvider.
 
-### Diccionario
+Flujo: Compose → ViewModel → Repository → Retrofit → Spring Boot → Spring Data JPA → H2.
 
-- Consulta de vocabulario.
-- Creación de palabras.
-- Edición de palabras.
-- Eliminación con confirmación.
-- Validaciones y manejo de errores.
+- `ui`: pantallas, componentes, tema y navegación.
+- `viewmodel`: estado y lógica de presentación.
+- `model`: modelos y reglas de negocio.
+- `repository`: acceso a servicios remotos.
+- `data`: modelos de API, Retrofit y persistencia local.
 
-### Traductor
+La API externa MyMemory (`https://api.mymemory.translated.net/`, `GET /get`) es independiente del microservicio propio.
 
-- Traducción del turco al español.
-- Traducción del español al turco.
-- Consumo de MyMemory Translation API.
-- Validación de texto y manejo de errores.
+## Microservicio y despliegue
 
-### Registro y autenticación
+Repositorio: https://github.com/Alonso28-py/transturkish-backend
 
-- Formularios reactivos con validaciones.
-- Registro mediante Spring Boot.
-- Contraseñas protegidas mediante BCrypt.
-- Autenticación mediante tokens.
-- Recuperación y cierre de sesión.
-- Persistencia de sesión mediante DataStore.
+Servidor Railway: https://transturkish-backend-production.up.railway.app
 
-### Perfil
-
-- Información del usuario autenticado.
-- Captura de fotografías mediante cámara.
-- Selección de imágenes desde galería.
-- Persistencia de fotografías por usuario.
-- Actualización y eliminación de fotografías.
-- Uso de Activity Result API y FileProvider.
-
-### Preferencias
-
-- Modo claro y oscuro.
-- Persistencia mediante DataStore.
-- Animaciones de transición y confirmación.
-
-## Arquitectura
-
-La aplicación utiliza MVVM para separar la interfaz visual, la lógica y el acceso a datos.
-
-Compose -> ViewModel -> Repository -> Retrofit -> API REST
-
-StateFlow permite actualizar la interfaz de manera reactiva.
-
-DataStore conserva las preferencias, las rutas de fotografías y los tokens de sesión.
-
-Las fotografías se almacenan en el espacio privado de Android.
-
-## Microservicio propio
-
-El backend está desarrollado en Spring Boot y utiliza una base de datos H2.
-
-Repositorio:
-
-https://github.com/Alonso28-py/transturkish-backend
-
-Rama de desarrollo:
-
-feature/joaquin-finalizacion
-
-### Endpoints
-
-| Método | Endpoint | Descripción |
+| Método | Ruta | Función |
 |---|---|---|
-| GET | /api/palabras | Consultar vocabulario |
-| POST | /api/palabras | Crear palabra |
-| PUT | /api/palabras/{id} | Actualizar palabra |
-| DELETE | /api/palabras/{id} | Eliminar palabra |
-| POST | /api/usuarios/registro | Registrar usuario |
-| POST | /api/auth/login | Iniciar sesión |
-| GET | /api/usuarios/me | Consultar perfil |
-| POST | /api/auth/logout | Cerrar sesión |
+| GET | `/api/palabras` | Consultar vocabulario |
+| POST | `/api/palabras` | Crear palabra |
+| PUT | `/api/palabras/{id}` | Actualizar palabra |
+| DELETE | `/api/palabras/{id}` | Eliminar palabra |
+| POST | `/api/usuarios/registro` | Registrar cuenta |
+| POST | `/api/auth/login` | Autenticar |
+| GET | `/api/usuarios/me` | Consultar perfil |
+| POST | `/api/auth/logout` | Cerrar sesión |
 
-Los endpoints de perfil y cierre de sesión utilizan autorización Bearer.
+El entorno remoto usa HTTPS, H2 persistente y cuentas ficticias autorizadas para la demostración. Las escrituras del diccionario requieren token Bearer válido; el endpoint de lectura permanece público. El acceso a las pantallas de la aplicación requiere autenticación. No constituye una publicación comercial abierta.
 
-## API externa
+## Ejecución
 
-MyMemory Translation API:
+Clonar ambos repositorios y abrir Android en Android Studio. Usar el JDK y SDK compatibles con el proyecto. Para el backend local, ejecutar `./mvnw.cmd spring-boot:run` desde su repositorio. En Debug, el emulador utiliza `http://10.0.2.2:8080/`. Registrar una cuenta de prueba en el backend local y disponer de vocabulario suficiente para el minijuego.
 
-https://api.mymemory.translated.net/
+El Release local utiliza `http://127.0.0.1:8080/` y requiere `adb reverse tcp:8080 tcp:8080` en un teléfono conectado por USB. El Release remoto se genera con la propiedad Gradle `ttBackendUrl`, usando la dirección HTTPS con barra final. Las instalaciones local y cloud tienen identificadores de aplicación distintos.
 
-Endpoint: GET /get
+## Pruebas y cobertura
 
-Parámetros:
+Resultados finales verificados el 29 de noviembre de 2026:
 
-- q: texto que se desea traducir.
-- langpair: idiomas de origen y destino.
+| Componente | Aprobadas | Fallos | Errores | Omitidas |
+|---|---:|---:|---:|---:|
+| Android (unitarias) | 112 | 0 | 0 | 0 |
+| Spring Boot | 31 | 0 | 0 | 0 |
+| Total | 143 | 0 | 0 | 0 |
 
-El servicio requiere conexión a Internet.
+Ejecutar `./gradlew.bat :app:testDebugUnitTest` y `./gradlew.bat :app:createDebugUnitTestCoverageReport`. Herramientas: Kotest, MockK, JUnit y JaCoCo. El informe se encuentra en `app/build/reports/coverage/test/debug/index.html`.
 
-## Ejecución local
+| Paquete | Cobertura de instrucciones | Líneas cubiertas / totales |
+|---|---:|---:|
+| ViewModel | 91% | 617/683 |
+| Repository | 88% | 35/40 |
+| Model | 99% | 83/83 |
+| Data Model | 82% | 31/31 |
+| Data Remote | 52% | 12/24 |
+| Data | 0% | 0/70 |
 
-### Backend Spring Boot
+Cobertura ponderada de líneas: 766/837 = **91,52%** para ViewModel, Repository, Model y Data Model; incluyendo Data y Data Remote: 778/931 = **83,57%**. Cobertura global de instrucciones: **18%**; cobertura global de líneas: 788/3053 = 25,81%. Las pruebas unitarias no cubren toda la interfaz ni reemplazan las pruebas en un dispositivo. Las pruebas instrumentadas requieren una cuenta de demostración y el backend local; no se incluyen en el total de 112.
 
-Clonar el repositorio del backend y seleccionar la rama de desarrollo indicada.
+Las pruebas verifican validaciones, generación de preguntas, repositorios, sesiones, traducción, estados y lógica de gestión de fotografías mediante dependencias simuladas. Se comprobó manualmente el APK remoto en un teléfono físico con datos móviles, según las pruebas de los integrantes.
 
-Ejecutar:
+## APK firmado
 
-    .\mvnw.cmd spring-boot:run
+KeyStore privado con alias `transturkish`, clave RSA de 2048 bits. Credenciales mediante `TT_STORE_FILE`, `TT_STORE_PASSWORD` y `TT_KEY_PASSWORD` (no se versionan).
 
-Comprobar el servicio:
+Con las variables de firma configuradas, ejecutar en PowerShell:
 
-    http://localhost:8080/api/palabras
+```powershell
+.\gradlew.bat :app:assembleRelease "-PttBackendUrl=https://transturkish-backend-production.up.railway.app/" --no-configuration-cache
+```
 
-Para el minijuego conectado se recomienda disponer de diez palabras con traducciones diferentes.
+APK: `app/build/outputs/apk/release/app-release.apk`. Verificar con `apksigner verify --verbose --print-certs app-release.apk`. La evidencia final confirma firma válida APK Signature Scheme v2. El KeyStore y sus contraseñas se mantienen fuera de GitHub.
 
-### Android Debug
+## Evidencias
 
-Abrir el proyecto en Android Studio y ejecutar desde el emulador.
-
-Dirección del backend:
-
-    http://10.0.2.2:8080/
-
-### Android Release local
-
-Mantener Spring Boot ejecutándose.
-
-Conectar el dispositivo mediante ADB:
-
-    adb reverse tcp:8080 tcp:8080
-
-Instalar el APK firmado.
-
-Dirección del backend:
-
-    http://127.0.0.1:8080/
-
-Las funcionalidades conectadas requieren que el microservicio esté disponible.
-
-## Pruebas automatizadas
-
-| Componente | Aprobadas | Fallos | Errores |
-|---|---:|---:|---:|
-| Android | 111 | 0 | 0 |
-| Spring Boot | 25 | 0 | 0 |
-| Total | 136 | 0 | 0 |
-
-### Pruebas Android
-
-    .\gradlew.bat :app:testDebugUnitTest
-
-### Pruebas instrumentadas
-
-    .\gradlew.bat :app:connectedDebugAndroidTest
-
-### Pruebas Spring Boot
-
-    .\mvnw.cmd test
-
-Las pruebas comprueban validaciones, autenticación, navegación, repositorios, minijuego, sesiones, preferencias y gestión de fotografías.
-
-Las pruebas del backend utilizan una base de datos temporal independiente de los datos de ejecución.
-
-## Cobertura JaCoCo
-
-| Paquete | Cobertura de instrucciones |
-|---|---:|
-| ViewModel | 91% |
-| Repository | 86% |
-| Model | 99% |
-| Data Model | 82% |
-| Data Remote | 43% |
-| Data | 0% |
-
-Cobertura ponderada de líneas:
-
-- ViewModel, Repository, Model y Data Model: 91,68%.
-- Incluyendo Data y Data Remote: 84,08%.
-
-La cobertura global de instrucciones es 18%, incluyendo las pantallas y componentes visuales.
-
-Las pruebas de persistencia con MockK verifican la lógica del ViewModel mediante dependencias simuladas.
-
-Generar informe:
-
-    .\gradlew.bat :app:createDebugUnitTestCoverageReport
-
-Ubicación:
-
-    app/build/reports/coverage/test/debug/index.html
-
-## Firma digital
-
-El APK Release utiliza una firma digital generada mediante un KeyStore.
-
-- Archivo: transturkish-release.jks
-- Alias: transturkish
-- Algoritmo de clave: RSA
-- Tamaño de clave: 2048 bits
-- Esquema de firma verificado: APK Signature Scheme v2
-
-La configuración se encuentra en app/build.gradle.kts.
-
-Las credenciales de firma se reciben mediante variables de entorno:
-
-- TT_STORE_FILE
-- TT_STORE_PASSWORD
-- TT_KEY_PASSWORD
-
-Generar el APK con las variables de firma configuradas:
-
-    .\gradlew.bat :app:assembleRelease --no-configuration-cache
-
-Verificar la firma:
-
-    apksigner verify --verbose --print-certs app-release.apk
-
-El APK fue verificado correctamente.
-
-Las contraseñas y las claves privadas no se publican en GitHub.
-
-## Evidencias técnicas
-
-- [Cobertura JaCoCo](docs/evidencias/cobertura.txt)
 - [Pruebas Android](docs/evidencias/pruebas-android.txt)
-- [Pruebas Spring Boot](docs/evidencias/pruebas-backend.txt)
-- [Verificación criptográfica del APK](docs/evidencias/verificacion-firma.txt)
+- [Pruebas backend](docs/evidencias/pruebas-backend.txt)
+- [Cobertura JaCoCo](docs/evidencias/cobertura.txt)
+- [Verificación de firma](docs/evidencias/verificacion-firma.txt)
 
-## Contenidos aplicados de la asignatura
+## Colaboración y próximas mejoras
 
-| Guía | Contenido |
-|---|---|
-| 7 | MVVM y colaboración |
-| 8 | Construcción visual con Compose |
-| 9 | Adaptabilidad |
-| 10 | Navegación |
-| 11 | Formularios y validaciones |
-| 12 | Animaciones y DataStore |
-| 13 | Recursos nativos |
-| 14 | Retrofit y API REST |
-| 15 | Pruebas automatizadas |
-| 3.3.1 | Generación de APK firmado |
+Joaquín: interfaz, navegación, integración móvil, autenticación, finalización del backend, pruebas, firma y documentación. Alonso: desarrollo inicial del microservicio y vocabulario, cámara, galería y gestión de fotografías. El historial de ramas y commits conserva las contribuciones realizadas; no se atribuyen commits inexistentes.
 
-## Distribución del trabajo
-
-### Joaquín Hoces
-
-- Diseño visual y navegación.
-- Formularios y validaciones.
-- Minijuego.
-- Integración móvil de las API.
-- Traductor externo.
-- Autenticación y persistencia de sesión.
-- Finalización del backend.
-- Integración de funcionalidades.
-- Pruebas y cobertura.
-- Documentación técnica.
-- Firma digital.
-
-### Alonso Payacán
-
-- Desarrollo inicial del microservicio Spring Boot.
-- Base de datos H2.
-- Endpoints iniciales de vocabulario.
-- Cámara y galería.
-- Persistencia y eliminación de fotografías.
-
-## Control de versiones
-
-Repositorio Android:
-
-https://github.com/johoces-lgtm/transturkish
-
-Ramas de desarrollo:
-
-- main
-- feature/joaquin-entrega3
-- feature/alonso-entrega3
-
-Las contribuciones de ambos integrantes se encuentran registradas mediante commits.
-
-## Despliegue remoto
-
-Se contempla Railway como mejora adicional para permitir la conexión al microservicio mediante HTTPS desde cualquier dispositivo con acceso a Internet.
-
-El despliegue remoto se encuentra pendiente de implementación y verificación.
+Posibles mejoras para el EFT: niveles, pronunciación, progreso individual, categorías de vocabulario y seguridad de cuentas reforzada.
