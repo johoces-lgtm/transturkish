@@ -16,7 +16,8 @@ import retrofit2.HttpException
 
 class AuthViewModel(
     private val repository: AuthRepository = AuthRepository(),
-    private val almacenamiento: SesionDataStore? = null
+    private val almacenamiento: SesionDataStore? = null,
+    private val actualizarTokenCompartido: (String?) -> Unit = {}
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(AuthUiState())
@@ -48,6 +49,7 @@ class AuthViewModel(
                     val perfil = repository.obtenerPerfil(guardado)
 
                     token = guardado
+                    actualizarTokenCompartido(guardado)
 
                     _estado.update {
                         it.copy(usuario = perfil)
@@ -60,6 +62,7 @@ class AuthViewModel(
                         datos.eliminarToken()
 
                         token = null
+                        actualizarTokenCompartido(null)
 
                         _estado.update {
                             it.copy(usuario = null)
@@ -94,6 +97,7 @@ class AuthViewModel(
             almacenamiento?.guardarToken(sesion.token)
 
             token = sesion.token
+            actualizarTokenCompartido(sesion.token)
 
             _estado.update {
                 it.copy(usuario = sesion.usuario)
@@ -121,6 +125,7 @@ class AuthViewModel(
             almacenamiento?.eliminarToken()
 
             token = null
+            actualizarTokenCompartido(null)
 
             _estado.update {
                 it.copy(usuario = null)
@@ -172,6 +177,7 @@ class AuthViewModel(
 
                     401 -> "Correo o contraseña incorrectos"
 
+                    403 -> "Registro no habilitado para este correo"
                     409 -> "Este correo ya está registrado"
 
                     else -> "Error del servidor"

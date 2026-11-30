@@ -45,11 +45,13 @@ class SesionViewModelTest : StringSpec({
                 repo.obtenerPerfil("token-prueba")
             } returns perfil
 
-            val vm = AuthViewModel(repo, datos)
+            val tokens = mutableListOf<String?>()
+            val vm = AuthViewModel(repo, datos) { tokens.add(it) }
 
             advanceUntilIdle()
 
             vm.estado.value.usuario shouldBe perfil
+            tokens.last() shouldBe "token-prueba"
             vm.estado.value.cargando shouldBe false
         }
     }
@@ -65,7 +67,8 @@ class SesionViewModelTest : StringSpec({
                 datos.obtenerToken()
             } returns null
 
-            val vm = AuthViewModel(repo, datos)
+            val tokens = mutableListOf<String?>()
+            val vm = AuthViewModel(repo, datos) { tokens.add(it) }
 
             advanceUntilIdle()
 
@@ -94,7 +97,8 @@ class SesionViewModelTest : StringSpec({
                 every { code() } returns 401
             }
 
-            val vm = AuthViewModel(repo, datos)
+            val tokens = mutableListOf<String?>()
+            val vm = AuthViewModel(repo, datos) { tokens.add(it) }
 
             advanceUntilIdle()
 
@@ -128,7 +132,8 @@ class SesionViewModelTest : StringSpec({
                 "token-prueba", perfil
             )
 
-            val vm = AuthViewModel(repo, datos)
+            val tokens = mutableListOf<String?>()
+            val vm = AuthViewModel(repo, datos) { tokens.add(it) }
 
             advanceUntilIdle()
 
@@ -137,6 +142,7 @@ class SesionViewModelTest : StringSpec({
             advanceUntilIdle()
 
             vm.estado.value.usuario shouldBe perfil
+            tokens.last() shouldBe "token-prueba"
 
             coVerify(exactly = 1) {
                 datos.guardarToken("token-prueba")
@@ -159,7 +165,8 @@ class SesionViewModelTest : StringSpec({
                 repo.obtenerPerfil("token-prueba")
             } returns perfil
 
-            val vm = AuthViewModel(repo, datos)
+            val tokens = mutableListOf<String?>()
+            val vm = AuthViewModel(repo, datos) { tokens.add(it) }
 
             advanceUntilIdle()
 
@@ -168,6 +175,7 @@ class SesionViewModelTest : StringSpec({
             advanceUntilIdle()
 
             vm.estado.value.usuario shouldBe null
+            tokens.last() shouldBe null
 
             coVerify(exactly = 1) {
                 datos.eliminarToken()

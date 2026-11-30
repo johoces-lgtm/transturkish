@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val backendRelease = providers.gradleProperty("ttBackendUrl")
+    .orElse("http://127.0.0.1:8080/")
+    .get()
+
 android {
     namespace = "com.example.transturkish"
     compileSdk {
@@ -38,12 +42,12 @@ android {
         }
 
         release {
-            applicationIdSuffix = ".release"
+            applicationIdSuffix = if (backendRelease.startsWith("https://")) ".cloud" else ".release"
 
             if (System.getenv("TT_STORE_FILE") != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            buildConfigField("String", "BACKEND_URL", "\"http://127.0.0.1:8080/\"")
+            buildConfigField("String", "BACKEND_URL", "\"$backendRelease\"")
             optimization {
                 enable = false
             }

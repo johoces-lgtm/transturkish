@@ -34,23 +34,12 @@ fun LoginScreen(
 
     BackHandler(enabled = auth.cargando) {}
 
-    LaunchedEffect(auth.usuario?.id, auth.cargando) {
-        if (auth.usuario != null && !auth.cargando) {
-
+    DisposableEffect(viewModel) {
+        onDispose {
             viewModel.onClaveChange("")
-
-            if (!navController.popBackStack(
-                    Screen.Home.route, false
-                )) {
-
-                navController.navigate(Screen.Home.route) {
-                    popUpTo(Screen.Login.route) {
-                        inclusive = true
-                    }
-                }
-            }
         }
     }
+
 
     Column(
         modifier = Modifier

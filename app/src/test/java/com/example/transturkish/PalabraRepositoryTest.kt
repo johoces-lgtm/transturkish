@@ -25,7 +25,7 @@ class PalabraRepositoryTest : StringSpec({
             api.obtenerPalabras()
         } returns palabras
 
-        val repository = PalabraRepository(api)
+        val repository = PalabraRepository(api) { null }
 
         repository.obtenerPalabras() shouldBe palabras
 
@@ -47,7 +47,7 @@ class PalabraRepositoryTest : StringSpec({
             api.crearPalabra(palabra)
         } returns Unit
 
-        val repository = PalabraRepository(api)
+        val repository = PalabraRepository(api) { null }
 
         repository.crearPalabra(palabra)
 
@@ -69,7 +69,7 @@ class PalabraRepositoryTest : StringSpec({
             api.actualizarPalabra(2L, palabra)
         } returns Unit
 
-        val repository = PalabraRepository(api)
+        val repository = PalabraRepository(api) { null }
 
         repository.actualizarPalabra(2L, palabra)
 
@@ -86,12 +86,49 @@ class PalabraRepositoryTest : StringSpec({
             api.eliminarPalabra(2L)
         } returns Unit
 
-        val repository = PalabraRepository(api)
+        val repository = PalabraRepository(api) { null }
 
         repository.eliminarPalabra(2L)
 
         coVerify(exactly = 1) {
             api.eliminarPalabra(2L)
+        }
+    }
+
+    "Las operaciones CRUD envian el token autenticado" {
+
+        val api = mockk<ApiService>()
+        val palabra = NuevaPalabra("Su", "Agua")
+        val token = "Bearer token-prueba"
+
+        coEvery {
+            api.crearPalabra(palabra, token)
+        } returns Unit
+
+        coEvery {
+            api.actualizarPalabra(1L, palabra, token)
+        } returns Unit
+
+        coEvery {
+            api.eliminarPalabra(1L, token)
+        } returns Unit
+
+        val repository = PalabraRepository(api) { token }
+
+        repository.crearPalabra(palabra)
+        repository.actualizarPalabra(1L, palabra)
+        repository.eliminarPalabra(1L)
+
+        coVerify(exactly = 1) {
+            api.crearPalabra(palabra, token)
+        }
+
+        coVerify(exactly = 1) {
+            api.actualizarPalabra(1L, palabra, token)
+        }
+
+        coVerify(exactly = 1) {
+            api.eliminarPalabra(1L, token)
         }
     }
 })

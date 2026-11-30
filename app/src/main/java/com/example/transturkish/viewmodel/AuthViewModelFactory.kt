@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.transturkish.data.SesionDataStore
+import com.example.transturkish.data.SesionCompartida
 
 class AuthViewModelFactory(
     private val context: Context
@@ -19,7 +20,9 @@ class AuthViewModelFactory(
             return AuthViewModel(
                 almacenamiento = SesionDataStore(
                     context.applicationContext
-                )
+                ),
+                actualizarTokenCompartido =
+                    SesionCompartida::actualizar
             ) as T
         }
 
